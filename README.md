@@ -56,8 +56,8 @@ BikeAutoLauncher/
 
 ### 7. Cách cài đặt & tối ưu qua Wi-Fi (PowerShell)
 ```powershell
-$env:PHONE_IP = "192.168.1.182"
-$env:ADB_PORT = "37977" # mặc định 5555 nếu không đặt
+$env:PHONE_IP = "IP điện thoại của bạn"
+$env:ADB_PORT = "Port điện thoại của bạn" # mặc định 5555 nếu không đặt
 
 # Kiểm tra kết nối, cài app và tự động cấp quyền (Vị trí, Độ sáng, GPS)
 .\scripts\check-adb.ps1
