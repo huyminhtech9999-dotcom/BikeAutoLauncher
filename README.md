@@ -52,3 +52,65 @@ BikeAutoLauncher/
 ├── apk/        # File cài đặt app-debug.apk (v3.4.0)
 ├── scripts/    # Bộ lệnh PowerShell cài qua Wi-Fi, cấp quyền, dọn máy & khôi phục
 └── docs/       # Tài liệu hướng dẫn & danh sách ứng dụng máy thử nghiệm
+```
+
+### 7. Cách cài đặt & tối ưu qua Wi-Fi (PowerShell)
+```powershell
+$env:PHONE_IP = "192.168.1.182"
+$env:ADB_PORT = "37977" # mặc định 5555 nếu không đặt
+
+# Kiểm tra kết nối, cài app và tự động cấp quyền (Vị trí, Độ sáng, GPS)
+.\scripts\check-adb.ps1
+.\scripts\install-wifi.ps1 -Build -Launch
+.\scripts\grant-permissions.ps1
+
+# Tắt hiệu ứng thừa toàn máy & giới hạn số app chạy ngầm
+.\scripts\debloat.ps1 -DisableAnimations -LimitBackground
+
+# Xem trước các app rác sẽ tắt (Dry-Run - chưa xóa gì cả)
+.\scripts\debloat.ps1
+
+# Thực sự áp dụng (tự tạo bản sao lưu trước khi làm)
+.\scripts\debloat.ps1 -Apply -DisableAnimations -LimitBackground
+
+# Khôi phục toàn bộ về mặc định ban đầu nếu muốn
+.\scripts\rollback-debloat.ps1 -RestoreAnimations -RestoreLauncher
+```
+
+> **Lưu ý nhỏ sau khi cài:** Bật quyền *Chạy nền / Tự khởi chạy* cho `BikeAutoLauncher` trong Cài đặt Pin, bật **Shizuku** (nếu muốn bấm nút 4G trực tiếp và dọn RAM sâu), rồi đặt `BikeAutoLauncher` làm Màn hình chính mặc định.
+
+---
+
+## 🇬🇧 PART 2: ENGLISH
+
+### 1. Why This Project Exists
+Older or entry-level Android phones (low RAM, basic processors, slower storage—field-tested on a 3GB RAM Vivo Y11 running Android 11) struggle when used as motorcycle dashboards:
+* They **stutter or overheat** when running navigation maps and media at the same time.
+* Stock OEM launchers keep **unnecessary background services** running.
+* Important toggles (Wi-Fi, 4G, GPS, brightness) take **too many taps** while riding.
+
+### 2. Key Benefits
+* **Repurpose older phones:** Frees up memory so navigation stays smooth and reliable.
+* **Everything in one view:** No more constantly switching between apps.
+* **Safe to try, easy to undo:** System optimization scripts run in **preview mode (Dry-Run)** first and can be **undone with a single command**.
+
+### 3. Screen Layout (2-Column Cockpit)
+* **Left Column — Interactive Hub:** Switch between **Google Maps | YouTube | TikTok**, plus **Open Full App** shortcuts for installed apps (Google Maps two-wheeler mode, VietMap Live, YouTube ReVanced, TikTok Lite).
+* **Right Column — System Status:** Shows clock, date, battery `%`, charging state, temperature (`°C`), free RAM, quick toggles (**Wi-Fi / 4G / BT / GPS**), **Brightness / Volume** sliders, and **Clean RAM | Apps | UI Settings**.
+
+### 4. How It Works (In Plain English)
+* **Single shared web view:** Instead of running three heavy browser windows, Maps, YouTube, and TikTok share one view. Switching tabs automatically clears old history and cache.
+* **Ultra-Low RAM Mode:** Turns off decorative animations, slows down background status checks (from `3s` to `30s` during video; paused in fullscreen), disables GPS outside Maps, hides heavy YouTube avatars/comments, caps default video quality at **`≤ 480p`**, and offers a solid-color background (`#090D12`).
+* **Smart RAM Boost:** Closes unneeded background apps while **protecting essentials** (launcher, Google Services, Maps, VietMap, Shizuku). Goes even deeper if **Shizuku** (a no-root advanced permission helper) is running.
+* **Why `targetSdk = 28`?** Newer Android versions block apps from toggling Wi-Fi directly. Targeting API 28 keeps the dashboard's Wi-Fi button working with a single tap.
+
+### 5. Quick Comparison
+| Feature | BikeAutoLauncher v3.4.0 | Stock Phone Launcher | Android Auto / Car Apps |
+| :--- | :--- | :--- | :--- |
+| **Low-spec hardware** | Purpose-built for low RAM | Heavy background bloat | Often needs stronger specs |
+| **Maps + Media together** | 2-column split view | Constant app switching | Video restricted while moving |
+| **Quick controls** | Right on the dashboard | Buried in menus/shade | Depends on the vehicle |
+| **Going back to stock** | **1 PowerShell command** | Default | Limited control |
+
+### 6. Project Structure & Quick Start
+Same folder structure (`src/`, `apk/`, `scripts/`, `docs/`) and PowerShell commands shown in the Vietnamese section above.
